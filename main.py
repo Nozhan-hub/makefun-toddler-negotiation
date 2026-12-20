@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""Deliver the one-liner for the make.fun toddler negotiation bounty.
+"""Toddler's One-Line Negotiation — entry deliverer.
 
-The bounty asks for one funny line, at most 120 characters, that a
-toddler says while negotiating bedtime, vegetables, or one more
-story. The joke is pure toddler logic: the child denies being tired
-while their eyes are already closing, then bargains for another
-story with a promise to sleep through the boring parts. This
-program validates the line against the bounty rules and writes it
-out for the grader.
+The bounty wants one sentence (<=120 chars) of pure toddler logic:
+the kind of bedtime negotiation every parent has lost. The line
+denies tiredness, reframes closed eyes as "resting", then trades
+one more story for sleeping through the boring parts — a deal no
+toddler intends to honour.
+
+This script validates the sentence against the bounty rules and
+writes it to the grader's output folder.
 """
 
 import os
 import sys
 
-# The entry line. Keep the wording exact: "just resting" is the
-# toddler's whole legal defence, and the boring-parts promise is
-# the concession that seals the negotiation.
+# Keep the wording exact: denial, reframe, bargain — three moves
+# in one breath, which is how toddlers actually negotiate at
+# bedtime, and why parents keep losing.
 LINE = (
     "I'm not tired, my eyes are just resting, so read one more "
     "story and I'll sleep during the boring parts."
@@ -26,26 +27,26 @@ ENTRY_NAME = "entry.txt"
 
 
 def output_folder() -> str:
-    """Where the grader expects the entry; overridable for local runs."""
+    """Grader output dir, overridable for local test runs."""
     return os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
 
 
 def check_line(line: str) -> None:
-    """Refuse anything that breaks the one-line / 120-char rules."""
+    """Reject anything breaking the one-sentence / length rules."""
     if not line.strip():
         raise SystemExit("line must not be empty")
     if len(line) > MAX_CHARS:
         raise SystemExit(
-            f"line is {len(line)} characters; the bounty allows {MAX_CHARS}"
+            f"line is {len(line)} chars; bounty allows {MAX_CHARS}"
         )
+    if line.count(".") != 1 or not line.endswith("."):
+        raise SystemExit("line must be one sentence ending in '.'")
     if "\n" in line:
         raise SystemExit("line must not contain line breaks")
-    if line.count(".") != 1 or not line.endswith("."):
-        raise SystemExit("line must be exactly one sentence ending in '.'")
 
 
 def deliver() -> str:
-    """Write the line into the output folder; return its path."""
+    """Validate, write entry.txt, return its path."""
     check_line(LINE)
     folder = output_folder()
     os.makedirs(folder, exist_ok=True)
@@ -56,7 +57,7 @@ def deliver() -> str:
 
 
 def verify_written(path: str) -> None:
-    """Read the delivered file back and confirm nothing was mangled."""
+    """Read back and confirm the file matches the entry exactly."""
     with open(path, encoding="utf-8") as handle:
         written = handle.read()
     if written != LINE:
@@ -67,7 +68,10 @@ def verify_written(path: str) -> None:
 def main() -> int:
     target = deliver()
     verify_written(target)
-    print(f"entry ready: {target} ({len(LINE)} characters)")
+    print(
+        f"entry ready: {target} ({len(LINE)} characters, "
+        f"{len(LINE.split())} words)"
+    )
     return 0
 
 
